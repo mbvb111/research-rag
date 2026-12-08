@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ResearchRAG</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- ============ AUTH ============ -->
+  <section id="auth-view" class="auth hidden">
+    <div class="auth-card">
+      <h1 class="brand">Research<span>RAG</span></h1>
+      <p class="muted">Ask questions across your team's research papers.</p>
+
+      <form id="login-form">
+        <label>Username or email<input name="username" required autocomplete="username" /></label>
+        <label>Password<input name="password" type="password" required autocomplete="current-password" /></label>
+        <button class="primary" type="submit">Sign in</button>
+        <p class="switch" id="to-register-wrap">No account? <a href="#" id="to-register">Create one</a></p>
+      </form>
+
+      <form id="register-form" class="hidden">
+        <label>Username<input name="username" required minlength="3" pattern="[A-Za-z0-9_.\-]+" /></label>
+        <label>Full name<input name="full_name" /></label>
+        <label>Email<input name="email" type="email" required /></label>
+        <label>Password (min 8)<input name="password" type="password" required minlength="8" autocomplete="new-password" /></label>
+        <button class="primary" type="submit">Create account</button>
+        <p class="switch">Have an account? <a href="#" id="to-login">Sign in</a></p>
+      </form>
+      <p id="auth-msg" class="msg"></p>
+    </div>
+  </section>
+
+  <!-- ============ APP ============ -->
+  <section id="app-view" class="hidden">
+    <header class="topbar">
+      <h1 class="brand small">Research<span>RAG</span></h1>
+      <nav id="tabs">
+        <button data-tab="chat" class="active">Ask</button>
+        <button data-tab="papers">Papers</button>
+        <button data-tab="admin" class="admin-only">Admin</button>
+        <button data-tab="account">Account</button>
+      </nav>
+      <div class="who"><span id="who"></span><button id="logout" class="ghost">Sign out</button></div>
+    </header>
+
+    <!-- Chat -->
+    <main id="tab-chat" class="tab chat-layout">
+      <aside class="sidebar">
+        <button id="new-chat" class="primary block">+ New question</button>
+        <h3>History</h3>
+        <ul id="conv-list" class="conv-list"></ul>
+      </aside>
+      <div class="chat-main">
+        <div class="chat-controls">
+          <label>Search in
+            <select id="chat-profile"></select>
+          </label>
+          <span id="llm-mode" class="pill"></span>
+        </div>
+        <div id="messages" class="messages">
+          <div class="empty">Ask something like <em>"What dataset did they evaluate on?"</em> or <em>"Compare the methods used across these papers."</em></div>
+        </div>
+        <form id="ask-form" class="ask">
+          <textarea id="question" rows="2" placeholder="Ask a question about your papers…" required></textarea>
+          <button class="primary" type="submit" id="ask-btn">Ask</button>
+        </form>
+      </div>
+    </main>
+
+    <!-- Papers -->
+    <main id="tab-papers" class="tab hidden">
+      <div class="panel" id="upload-panel">
+        <h2>Upload a paper</h2>
+        <form id="upload-form" class="grid-form">
+          <label>Profile<select name="profile_id" id="upload-profile" required></select></label>
+          <label>File (.pdf, .txt, .md)<input type="file" name="file" accept=".pdf,.txt,.md" required /></label>
+          <label>Title <small>(optional, auto-detected)</small><input name="title" /></label>
+          <label>Authors <small>(optional)</small><input name="authors" /></label>
+          <label>Year<input name="year" type="number" min="1900" max="2100" /></label>
+          <button class="primary" type="submit">Upload &amp; index</button>
+        </form>
+        <p id="upload-msg" class="msg"></p>
+      </div>
+      <div class="panel">
+        <h2>Papers you can access</h2>
+        <table class="table">
+          <thead><tr><th>Title</th><th>Authors</th><th>Year</th><th>Profile</th><th>Pages</th><th>Chunks</th><th></th></tr></thead>
+          <tbody id="paper-rows"></tbody>
+        </table>
+      </div>
+    </main>
+
+    <!-- Admin -->
+    <main id="tab-admin" class="tab hidden">
+      <div class="two-col">
+        <div class="panel">
+          <h2>Profiles</h2>
+          <p class="muted">A profile is an access group. Users only see papers in profiles they belong to.</p>
+          <form id="profile-form" class="inline-form">
+            <input name="name" placeholder="Profile name (e.g. NLP Lab)" required minlength="2" />
+            <input name="description" placeholder="Description" />
+            <button class="primary" type="submit">Create</button>
+          </form>
+          <table class="table">
+            <thead><tr><th>Name</th><th>Members</th><th>Papers</th><th></th></tr></thead>
+            <tbody id="profile-rows"></tbody>
+          </table>
+        </div>
+        <div class="panel">
+          <h2>Users</h2>
+          <form id="user-form" class="grid-form">
+            <label>Username<input name="username" required minlength="3" /></label>
+            <label>Email<input name="email" type="email" required /></label>
+            <label>Full name<input name="full_name" /></label>
+            <label>Temp password<input name="password" type="password" required minlength="8" /></label>
+            <label>Role<select name="role"><option value="user">User</option><option value="admin">Admin</option></select></label>
+            <fieldset><legend>Profiles</legend><div id="user-form-profiles" class="checks"></div></fieldset>
+            <button class="primary" type="submit">Create user</button>
+          </form>
+          <p id="admin-msg" class="msg"></p>
+          <table class="table">
+            <thead><tr><th>User</th><th>Role</th><th>Profiles</th><th>Status</th><th></th></tr></thead>
+            <tbody id="user-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <!-- Account -->
+    <main id="tab-account" class="tab hidden">
+      <div class="panel narrow">
+        <h2>My account</h2>
+        <dl id="account-info" class="kv"></dl>
+        <h3>Change password</h3>
+        <form id="pw-form" class="grid-form">
+          <label>Current password<input name="current_password" type="password" required /></label>
+          <label>New password<input name="new_password" type="password" required minlength="8" /></label>
+          <button class="primary" type="submit">Update password</button>
+        </form>
+        <p id="pw-msg" class="msg"></p>
+      </div>
+    </main>
+  </section>
+
+  <!-- Edit user dialog -->
+  <dialog id="edit-user">
+    <form method="dialog" id="edit-user-form" class="grid-form">
+      <h2>Edit <span id="edit-user-name"></span></h2>
+      <label>Role<select name="role"><option value="user">User</option><option value="admin">Admin</option></select></label>
+      <label class="row"><input type="checkbox" name="is_active" /> Active</label>
+      <label>Reset password <small>(leave blank to keep)</small><input name="password" type="password" minlength="8" /></label>
+      <fieldset><legend>Profiles</legend><div id="edit-user-profiles" class="checks"></div></fieldset>
+      <div class="row-end">
+        <button value="cancel" class="ghost" formnovalidate>Cancel</button>
+        <button value="save" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

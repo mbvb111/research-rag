@@ -1,0 +1,10 @@
+CRISPR Screening of Drought Tolerance Genes in Maize
+R. Patel, K. Nguyen — Synthetic sample paper for ResearchRAG demos
+
+Abstract. We performed a genome-wide CRISPR knockout screen across 1,200 maize lines to identify regulators of drought tolerance. The gene ZmDRT1 emerged as a key regulator: lines with an enhanced ZmDRT1 allele increased grain yield by 18 percent under water stress while showing no yield penalty under normal irrigation.
+
+Methods. Guide RNAs were designed against 9,400 candidate genes. Field trials were conducted in Kearney, Nebraska over two growing seasons (2023 and 2024) with controlled irrigation deficits of 40 percent.
+
+Results. ZmDRT1 knockouts wilted 3.2 days earlier than wild-type plants. Transcriptome analysis linked ZmDRT1 to abscisic acid signalling and stomatal closure.
+
+Limitations. Trials were limited to a single location and soil type. Multi-environment trials are needed before breeding recommendations can be made.
